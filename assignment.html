@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contact Book</title>
+  <style>
+    body { font-family: Arial; background: #f4f7f9; padding: 20px; }
+    .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+    h1 { text-align: center; }
+    input, button { padding: 10px; margin: 5px; border-radius: 5px; width: 100%; box-sizing: border-box; }
+    button { background: #007bff; color: white; border: none; cursor: pointer; }
+    button:hover { background: #0056b3; }
+    table { width: 100%; margin-top: 20px; border-collapse: collapse; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid #ddd; }
+    .error { color: red; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Contact Book</h1>
+
+    <input type="text" id="search" placeholder="Search contacts..." style="margin-bottom:15px;">
+
+    <form id="form">
+      <input type="text" id="fname" placeholder="First Name" required>
+      <input type="text" id="lname" placeholder="Last Name" required>
+      <input type="tel" id="phone" placeholder="Phone Number (11 digits)" maxlength="11" required>
+      <span id="error" class="error"></span>
+      <input type="email" id="email" placeholder="Email Address">
+      <input type="text" id="address" placeholder="Physical Address">
+      <button type="submit">Add Contact</button>
+    </form>
+
+    <table id="table">
+      <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th>Address</th><th>Action</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <script>
+    const form = document.getElementById('form');
+    const tbody = document.querySelector('#table tbody');
+    const searchInput = document.getElementById('search');
+    const phoneInput = document.getElementById('phone');
+    const error = document.getElementById('error');
+    
+    let contacts = [];
+
+    function render(filteredContacts = contacts) {
+      tbody.innerHTML = '';
+      filteredContacts.forEach((c, i) => {
+        tbody.innerHTML += `
+          <tr>
+            <td>${c.fname} ${c.lname}</td>
+            <td>${c.phone}</td>
+            <td>${c.email || '-'}</td>
+            <td>${c.address || '-'}</td>
+            <td><button onclick="deleteContact(${i})">Delete</button></td>
+          </tr>`;
+      });
+    }
+
+    // Phone validation (exactly 11 digits)
+    phoneInput.addEventListener('input', () => {
+      let val = phoneInput.value;
+      if (val.length > 11) phoneInput.value = val.slice(0,11);
+      error.textContent = (val.length > 0 && val.length !== 11) ? "Must be exactly 11 digits" : "";
+    });
+
+    // Search functionality
+    searchInput.addEventListener('keyup', () => {
+      const term = searchInput.value.toLowerCase();
+      const filtered = contacts.filter(c => 
+        `${c.fname} ${c.lname}`.toLowerCase().includes(term) || 
+        c.phone.includes(term)
+      );
+      render(filtered);
+    });
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      let phone = phoneInput.value.trim();
+      
+      if (phone.length !== 11 || isNaN(phone)) {
+        alert("Phone number must be exactly 11 digits!");
+        return;
+      }
+
+      contacts.push({
+        fname: document.getElementById('fname').value,
+        lname: document.getElementById('lname').value,
+        phone: phone,
+        email: document.getElementById('email').value,
+        address: document.getElementById('address').value
+      });
+
+      render();
+      form.reset();
+      searchInput.value = "";  // Clear search when adding new contact
+    });
+
+    window.deleteContact = (i) => {
+      if (confirm("Delete this contact?")) {
+        contacts.splice(i, 1);
+        render();
+      }
+    };
+
+    render();
+  </script>
+</body>
+</html>
